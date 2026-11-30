@@ -1,0 +1,46 @@
+# Alopa Networks Inc.
+# MetaServ License File.
+# Created @ [11/12/26]
+# KEY | MAX_COUNT | EXP_DATE | IP_ADDRESS | KEY_TYPE |
+# NOTE: 
+# 1. Date Format [MM/dd/yy] 
+# 2. KEY_TYPE can be [feature, role, service, mode]
+SIP.SAGEMCOM.F3896LG| | | |feature|
+SIP.Arris.TG2492LG| | | |feature|
+csr| | | |role|
+inbound| | | |role|
+msusers|200| | |feature|
+admin| | | |role|
+defaultService| | | |service|
+deployment.voice| | | |mode|
+ICOMSADAPTER| | | |feature|
+autoprov| | | |role|
+provisioning_trace| | | |feature|
+SIP.Hitron.CGNV4-FX4| | | |feature|
+SIP.sipwithdhcp|0| | |service|
+CONVERGYS| | | |feature|
+tech| | | |role|
+member_services| | | |feature|
+SIP.Hitron.CHITAM| | | |feature|
+deployment.standard| | | |mode|
+DSTADAPTER| | | |feature|
+modeler.extended| | | |mode|
+full-admin| | | |feature|
+SIP.Arris.TG3492LG| | | |feature|
+Voice.basic|0| | |service|
+SIP.SAGEMCOM.F3897LG-VMB| | | |feature|
+CSGADAPTER| | | |feature|
+Generic.basic|0| | |service|
+offline_image_gen| | | |feature|
+SIP.Hitron.CHITA| | | |feature|
+SUBSCRIBERS.Complete| | | |feature|
+HSD.docsis|0| | |service|
+assurance-device-poll| | | |feature|
+l10n| | | |feature|
+HSD.staticcm|0| | |service|
+SUBSCRIBERS.Partial| | | |feature|
+SIP.Hitron.CGNV4-FX4M| | | |feature|
+SIP.sipnodhcp|9000000| | |service|
+self| | | |role|
+SIPLine.dummyCMS| | | |service|
+SIGN:1794499936441

@@ -1,0 +1,37 @@
+#!/usr/bin/sh
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SHARED_HOME=${SHARED_HOME:-$(dirname "$SCRIPT_DIR")}
+INSTALL=${INSTALL:-$SHARED_HOME}
+export SHARED_HOME INSTALL
+
+if [ -f "$SHARED_HOME/bin/setupenv" ]; then
+    . "$SHARED_HOME/bin/setupenv"
+fi
+
+configDir=${LICENSE_CONFIG_DIR:-$SHARED_HOME}
+LICENSE_FILE_NAME=${1:-${LICENSE_FILE_NAME:-$SHARED_HOME/ms_license.mlc}}
+LICENSE_BUNDLE_NAME=${2:-${LICENSE_BUNDLE_NAME:-$SHARED_HOME/ms_license.bundle}}
+
+OPERATION=ENCODE
+export OPERATION
+export LICENSE_CONFIG_DIR="$configDir"
+export LICENSE_FILE_NAME
+export LICENSE_BUNDLE_NAME
+
+if [ "$OPERATION" = "ENCODE" ]
+then
+    if [ -f "$SHARED_HOME/bin/license_generator" ]
+    then
+        sh "$SHARED_HOME/bin/license_generator" || exit $?
+        echo "Done... "
+    else
+        echo "Missing license generator: $SHARED_HOME/bin/license_generator" >&2
+        exit 1
+    fi
+else
+    echo "./license_decode [ config Dir ] [ license file ] [ bundle file ]"
+    echo "   config Dir   : License config directory [default : <SHARED_HOME>/config] "
+    echo "   license file : License file [default : ms_license.mlc] "
+    echo "   bundle file  : License config file [default : ms_license.bundle] "
+fi

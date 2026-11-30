@@ -1,0 +1,71 @@
+#!/usr/bin/sh
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SHARED_HOME=${SHARED_HOME:-$(dirname "$SCRIPT_DIR")}
+INSTALL=${INSTALL:-$SHARED_HOME}
+export SHARED_HOME INSTALL
+
+if [ -f "$SHARED_HOME/bin/setupenv" ]; then
+    . "$SHARED_HOME/bin/setupenv"
+fi
+
+if [ -z "${JAVA:-}" ] || [ ! -x "${JAVA}" ]; then
+    echo "Please set a valid JAVA or JAVA_HOME" >&2
+    exit 1
+fi
+
+if [ -z "${SHARED_HOME:-}" ]; then
+    echo "Please set SHARED_HOME" >&2
+    exit 1
+fi
+
+echo "NOTE: Internal tool to generate License for MetaServ."
+
+cd "$SHARED_HOME" || exit 1
+
+if [ "$LICENSE_CONFIG_DIR" = "" ]
+then
+    LICENSE_CONFIG_DIR="$SHARED_HOME/config"
+fi
+
+if [ "$LICENSE_FILE_NAME" = "" ]
+then
+    LICENSE_FILE_NAME="$SHARED_HOME/ms_license.mlc"
+fi
+
+if [ "$LICENSE_BUNDLE_NAME" = "" ]
+then
+    LICENSE_BUNDLE_NAME="$SHARED_HOME/ms_license.bundle"
+fi
+
+LIZLOGFILE="$SHARED_HOME/logs/license_configure.log"
+mkdir -p "$SHARED_HOME/logs"
+
+LIZ_CP="$SHARED_HOME/config:$SHARED_HOME/lib/conf:$SHARED_HOME/lib/utils.jar:$SHARED_HOME/lib/common.jar:$SHARED_HOME/lib/ms-shared.jar:$SHARED_HOME/lib/ms-license.jar:$SHARED_HOME/lib/ms-license-setup.jar"
+
+case "$OPERATION" in
+
+    "DECODE" )
+        echo "Running License setup to decode license..."
+        echo "See '$LIZLOGFILE' for messages."
+        "$JAVA" -Dlog4j.configuration=mlcgenerator-log-conf.xml -classpath "$LIZ_CP" \
+            com.alopa.services.license.config.LicenseConverter \
+            -configdir "$LICENSE_CONFIG_DIR" -licenseFile "$LICENSE_FILE_NAME" \
+            -bundleFile "$LICENSE_BUNDLE_NAME" -d > "$LIZLOGFILE" 2>&1 || exit $?
+        ;;
+
+    "ENCODE" )
+        echo "Running License setup to encode license..."
+        echo "See '$LIZLOGFILE' for messages."
+        "$JAVA" -Dlog4j.configuration=mlcgenerator-log-conf.xml -classpath "$LIZ_CP" \
+            com.alopa.services.license.config.LicenseConverter \
+            -configdir "$LICENSE_CONFIG_DIR" -licenseFile "$LICENSE_FILE_NAME" \
+            -bundleFile "$LICENSE_BUNDLE_NAME" > "$LIZLOGFILE" 2>&1 || exit $?
+        ;;
+
+    *)
+        echo "Unsupported operation $OPERATION"
+        exit 1
+        ;;
+
+esac
