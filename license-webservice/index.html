@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101923">
+    <title>License Studio</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="License Studio home">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>License<span class="brand-light">Studio</span></span>
+        </a>
+        <span class="local-badge"><span class="live-dot"></span> LOCAL WORKSPACE</span>
+      </header>
+
+      <section class="intro">
+        <div class="eyebrow">LICENSE TOOLKIT</div>
+        <h1>Work with your license.</h1>
+        <p>Edit the source file, save your changes, then decode or encode it with the bundled tools.</p>
+      </section>
+
+      <section class="workspace" aria-label="License editor">
+        <div class="filebar">
+          <div class="file-info">
+            <span class="file-icon" aria-hidden="true">TXT</span>
+            <div>
+              <div class="filename" id="filename">ms_license.mlc.txt</div>
+              <div class="file-subtitle">License source file</div>
+            </div>
+          </div>
+          <span class="file-state" id="fileState">Loading file…</span>
+        </div>
+
+        <textarea id="licenseText" aria-label="License file contents" spellcheck="false"
+          autocapitalize="off" autocomplete="off" disabled></textarea>
+
+        <div class="toolbar">
+          <div class="toolbar-hint"><kbd>Ctrl</kbd> <span>+</span> <kbd>S</kbd> to save</div>
+          <div class="actions">
+            <button class="button button-save" id="saveButton" type="button" disabled>
+              <span aria-hidden="true">↓</span> Save changes
+            </button>
+            <span class="action-divider" aria-hidden="true"></span>
+            <button class="button button-secondary" id="decodeButton" type="button" disabled>DECODE</button>
+            <button class="button button-primary" id="encodeButton" type="button" disabled>ENCODE</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="result" aria-live="polite">
+        <div class="result-heading">
+          <span class="result-label">ACTIVITY</span>
+          <span class="activity-indicator" id="activityIndicator"></span>
+        </div>
+        <pre id="resultOutput">Ready when you are. Your file is only available to this computer.</pre>
+      </section>
+
+      <footer>Runs locally · Changes are written to <code>ms_license.mlc.txt</code></footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
