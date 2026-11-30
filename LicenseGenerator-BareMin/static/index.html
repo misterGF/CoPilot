@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MetaServ License Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 36px 20px; }
+    main {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      padding: 28px;
+      background: #fff;
+      border: 1px solid #dfe5ef;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(28, 47, 79, .08);
+    }
+    h1 { margin: 0; font-size: 1.65rem; }
+    .intro { margin: 8px 0 22px; color: #5c687b; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 18px;
+      color: #fff;
+      background: #2257b2;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button.secondary { background: #34445d; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #save-status { align-self: center; margin-left: auto; color: #69758a; font-size: .9rem; }
+    label { display: block; margin: 0 0 8px; font-weight: 650; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 52vh;
+      resize: vertical;
+      padding: 14px;
+      border: 1px solid #cbd4e2;
+      border-radius: 6px;
+      color: #172033;
+      background: #fbfcfe;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+    pre {
+      min-height: 44px;
+      max-height: 200px;
+      overflow: auto;
+      margin: 16px 0 0;
+      padding: 12px;
+      border-radius: 6px;
+      color: #33415a;
+      background: #f3f6fb;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    @media (max-width: 600px) {
+      body { padding: 16px 10px; }
+      main { padding: 20px 14px; }
+      #save-status { width: 100%; margin-left: 0; }
+      textarea { min-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MetaServ License Generator</h1>
+    <p class="intro">Edit <code>ms_license.mlc.txt</code>, save your changes, then encode or decode the license.</p>
+    <div class="toolbar">
+      <button id="save" class="secondary" type="button">SAVE</button>
+      <button id="decode" type="button">DECODE</button>
+      <button id="encode" type="button">ENCODE</button>
+      <span id="save-status" role="status">Loading license…</span>
+    </div>
+    <label for="license">License text</label>
+    <textarea id="license" spellcheck="false" aria-label="License text"></textarea>
+    <pre id="output" aria-live="polite">Ready.</pre>
+  </main>
+  <script>
+    (function () {
+      var editor = document.getElementById('license');
+      var status = document.getElementById('save-status');
+      var output = document.getElementById('output');
+      var buttons = [
+        document.getElementById('save'),
+        document.getElementById('decode'),
+        document.getElementById('encode')
+      ];
+      var savedText = null;
+
+      function request(method, path, data, callback) {
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, path, true);
+        xhr.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          var response;
+          try {
+            response = JSON.parse(xhr.responseText);
+          } catch (error) {
+            return callback(new Error('The server returned an invalid response.'));
+          }
+          if (xhr.status < 200 || xhr.status >= 300) {
+            return callback(new Error(response.error || response.output || 'Request failed.'));
+          }
+          callback(null, response);
+        };
+        xhr.onerror = function () { callback(new Error('Could not reach the local service.')); };
+        xhr.send(data === null ? null : JSON.stringify(data));
+      }
+
+      function setBusy(busy) {
+        buttons.forEach(function (button) { button.disabled = busy; });
+      }
+
+      function loadLicense() {
+        request('GET', '/api/license', null, function (error, response) {
+          if (error) {
+            status.textContent = 'Could not load license';
+            output.textContent = error.message;
+            return;
+          }
+          editor.value = response.content;
+          savedText = editor.value;
+          status.textContent = 'Loaded from ms_license.mlc.txt';
+        });
+      }
+
+      function saveLicense(callback) {
+        request('POST', '/api/license', { content: editor.value }, function (error) {
+          if (error) {
+            status.textContent = 'Save failed';
+            output.textContent = error.message;
+            return callback(error);
+          }
+          savedText = editor.value;
+          status.textContent = 'Saved to ms_license.mlc.txt';
+          callback(null);
+        });
+      }
+
+      document.getElementById('save').onclick = function () {
+        setBusy(true);
+        saveLicense(function (error) {
+          if (!error) output.textContent = 'License text saved.';
+          setBusy(false);
+        });
+      };
+
+      document.getElementById('decode').onclick = function () {
+        if (editor.value !== savedText) {
+          if (!window.confirm('DECODE replaces the editor with the decoded license. Continue?')) return;
+        }
+        setBusy(true);
+        request('POST', '/api/action', { action: 'DECODE' }, function (error, response) {
+          if (error) {
+            output.textContent = error.message;
+            status.textContent = 'DECODE failed';
+          } else {
+            editor.value = response.content;
+            savedText = response.content;
+            output.textContent = response.output || 'DECODE completed.';
+            status.textContent = 'Decoded to ms_license.mlc.txt';
+          }
+          setBusy(false);
+        });
+      };
+
+      document.getElementById('encode').onclick = function () {
+        setBusy(true);
+        saveLicense(function (saveError) {
+          if (saveError) {
+            setBusy(false);
+            return;
+          }
+          request('POST', '/api/action', { action: 'ENCODE' }, function (error, response) {
+            if (error) {
+              output.textContent = error.message;
+              status.textContent = 'ENCODE failed';
+            } else {
+              output.textContent = response.output || 'ENCODE completed.';
+              status.textContent = 'Encoded to ms_license.bundle';
+            }
+            setBusy(false);
+          });
+        });
+      };
+
+      editor.addEventListener('input', function () {
+        status.textContent = editor.value === savedText ? 'No unsaved changes' : 'Unsaved changes';
+      });
+      loadLicense();
+    }());
+  </script>
+</body>
+</html>

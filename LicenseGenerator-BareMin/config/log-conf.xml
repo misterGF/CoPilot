@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+
+<log4j:configuration >
+
+    <appender name='default' class='org.apache.log4j.DailyRollingFileAppender' >
+        <param name='File' value='/opt/Alopa/MetaServ/shared/logs/NameService.log' />
+        <param name='datePattern' value='.E' />
+        <layout class='org.apache.log4j.PatternLayout' >
+            <param name='ConversionPattern'
+                    value='%d [%t %x] %-20.35c{2}: %-5p - %m%n' />
+        </layout>
+    </appender>
+
+    <appender name='console' class='org.apache.log4j.ConsoleAppender' >
+        <layout class='org.apache.log4j.PatternLayout' >
+            <param name='ConversionPattern' value='%m%n' />
+        </layout>
+    </appender>
+
+    <appender name='dev-null' class='org.apache.log4j.NullAppender' >
+        <layout class='org.apache.log4j.SimpleLayout' />
+    </appender>
+
+    <appender name='log-server' class='org.apache.log4j.net.SocketHubAppender' >
+        <param name='port' value='11012' />
+    </appender>
+
+    <category name='com' additivity='false' >
+        <priority value='ERROR' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </category>
+
+    <category name='org' additivity='false' >
+        <priority value='ERROR' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </category>
+
+    <category name='com.alopa' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.startup' >
+        <priority value='INFO' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.startup.DefaultStartup.BUILD'>
+        <priority value='INFO' />
+        <appender-ref ref='default' />
+        <appender-ref ref='console' />
+    </category>
+
+	<category name='com.alopa.metaserv.shared.scheduler.SchedulerTaskImpl' >
+		<priority value='ERROR' />
+	</category>
+
+	<category name='com.alopa.metaserv.shared.startup.EventChannelLookupUtil' >
+		<priority value='ERROR' />
+	</category>
+
+    <!-- The remaining available categories. Please enable selectively
+        for debugging.
+    <category name='com.alopa.cos' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.cos.event' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.cos.naming' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.cos.naming.dbstore' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.cos.naming.log' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.cos.naming.store' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.datastore' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.datastore.om' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.datastore.om.map' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.acl' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.actions' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.adapter' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.bindings' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.config' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.corerules' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore.schema' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore.schema.tools' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore.serviceapis' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore.torque' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.datastore.torque.mappings' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.events' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.ipmg' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.license' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.locations' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.models' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.ne' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.policies' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.policies.ui' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.poller' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.publish' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.publish.client' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.publish.server' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.publish.util' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.ruleeditor' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.rules' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.shared.scheduler' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.torque' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.metaserv.util' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.services' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.services.test' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.algo' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.beans' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.corb' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.corb.c3c' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.db' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.dbsetup' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.fp' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.license' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.misc' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.naming' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.naming.java' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.naming.mem' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.net' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.pooling' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.rdb' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.swing' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.thread' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.tlv' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.tlv.editor' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.ui' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.validator' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='com.alopa.util.xml' >
+        <priority value='ERROR' />
+    </category>
+
+    <category name='org.apache.log4j' >
+        <priority value='ERROR' />
+    </category>
+    -->
+
+    <root>
+        <priority value='ERROR' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </root>
+
+</log4j:configuration>

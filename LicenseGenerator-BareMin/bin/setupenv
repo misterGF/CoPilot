@@ -1,0 +1,23 @@
+#!/bin/sh
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SHARED_HOME=${SHARED_HOME:-$(dirname "$SCRIPT_DIR")}
+INSTALL=${INSTALL:-$SHARED_HOME}
+
+export SHARED_HOME INSTALL
+
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
+    if [ -x "$SHARED_HOME/java/jre1.8.0_511/bin/java" ]; then
+        JAVA_HOME="$SHARED_HOME/java/jre1.8.0_511"
+    elif command -v java >/dev/null 2>&1; then
+        JAVA_HOME=$(dirname "$(dirname "$(command -v java)")")
+    fi
+fi
+
+if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+    JAVA="$JAVA_HOME/bin/java"
+elif command -v java >/dev/null 2>&1; then
+    JAVA=$(command -v java)
+fi
+
+export JAVA_HOME JAVA

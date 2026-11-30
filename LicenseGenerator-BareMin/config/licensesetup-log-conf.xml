@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+
+<log4j:configuration >
+
+    <appender name='default' class='org.apache.log4j.DailyRollingFileAppender' >
+			<param name='File' value='/opt/Alopa/MetaServ/shared/logs/license_configure.log' />
+        <param name='datePattern' value='.E' />
+        <layout class='org.apache.log4j.PatternLayout' >
+            <param name='ConversionPattern'
+                    value='%d [%t %x] %-20.35c{2}: %-5p - %m%n' />
+        </layout>
+    </appender>
+
+		<appender name='console' class='org.apache.log4j.ConsoleAppender' >
+        <layout class='org.apache.log4j.PatternLayout' >
+            <param name='ConversionPattern' value='%m%n' />
+        </layout>
+		</appender>
+
+    <appender name='dev-null' class='org.apache.log4j.NullAppender' >
+        <layout class='org.apache.log4j.SimpleLayout' />
+    </appender>
+			
+    <appender name='log-server' class='org.apache.log4j.net.SocketHubAppender' >
+        <param name='port' value='11015' />
+    </appender>
+
+    <category name='com' additivity='false' >
+        <priority value='ERROR' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </category>
+
+    <category name='org' additivity='false' >
+        <priority value='ERROR' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </category>
+
+    <category name='com.alopa' >
+        <priority value='DEBUG' />
+    </category>
+
+    <root>
+        <priority value='DEBUG' />
+        <appender-ref ref='default' />
+        <appender-ref ref='log-server' />
+    </root>
+
+</log4j:configuration>
