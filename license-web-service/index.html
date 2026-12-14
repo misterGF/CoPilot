@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #24292f;
+      background: #f6f8fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1050px, calc(100% - 32px)); margin: 48px auto; }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .subtitle { color: #57606a; margin: 4px 0 24px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    button {
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #fff;
+      color: #24292f;
+      padding: 8px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #f3f4f6; }
+    button.primary { color: #fff; border-color: #1f883d; background: #1f883d; }
+    button.primary:hover:not(:disabled) { background: #1a7f37; }
+    button:disabled { cursor: wait; opacity: .6; }
+    .filename { color: #57606a; font-size: .9rem; align-self: center; margin-left: auto; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 390px;
+      resize: vertical;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 14px;
+      background: #fff;
+      color: #24292f;
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+    .status { min-height: 26px; margin: 12px 0; color: #57606a; }
+    .status.error { color: #cf222e; }
+    pre {
+      min-height: 48px;
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fff;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    h2 { margin: 24px 0 8px; font-size: 1rem; }
+    @media (max-width: 600px) {
+      main { margin: 24px auto; }
+      .filename { width: 100%; margin-left: 0; }
+      textarea { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>License Generator</h1>
+    <p class="subtitle">Load and edit the license text, then save or run the bundled converter.</p>
+    <div class="toolbar">
+      <button id="load">LOAD</button>
+      <button id="save">SAVE</button>
+      <button id="decode" class="primary">DECODE</button>
+      <button id="encode" class="primary">ENCODE</button>
+      <span class="filename">ms_license.mlc.txt</span>
+    </div>
+    <textarea id="license" aria-label="License text" spellcheck="false" placeholder="Press LOAD to open ms_license.mlc.txt"></textarea>
+    <p id="status" class="status" role="status" aria-live="polite">Ready.</p>
+    <h2>Converter output</h2>
+    <pre id="output" aria-live="polite"></pre>
+  </main>
+  <script>
+    const editor = document.querySelector("#license");
+    const status = document.querySelector("#status");
+    const output = document.querySelector("#output");
+    const buttons = [...document.querySelectorAll("button")];
+
+    function setBusy(busy) {
+      buttons.forEach(button => { button.disabled = busy; });
+    }
+
+    function showError(message) {
+      status.textContent = message;
+      status.classList.add("error");
+    }
+
+    async function request(url, options) {
+      const response = await fetch(url, options);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
+      return result;
+    }
+
+    document.querySelector("#load").addEventListener("click", async () => {
+      setBusy(true);
+      status.classList.remove("error");
+      status.textContent = "Loading license file…";
+      try {
+        const result = await request("/api/license");
+        editor.value = result.content;
+        status.textContent = "Loaded ms_license.mlc.txt.";
+        output.textContent = "";
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    document.querySelector("#save").addEventListener("click", async () => {
+      setBusy(true);
+      status.classList.remove("error");
+      status.textContent = "Saving…";
+      try {
+        await request("/api/license", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: editor.value })
+        });
+        status.textContent = "Saved ms_license.mlc.txt.";
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    async function runAction(action) {
+      setBusy(true);
+      status.classList.remove("error");
+      status.textContent = `${action.toUpperCase()} is running…`;
+      output.textContent = "";
+      try {
+        const result = await request("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, content: editor.value })
+        });
+        output.textContent = result.output || "(No output)";
+        if (result.returncode === 0) {
+          const updated = await request("/api/license");
+          editor.value = updated.content;
+          status.textContent = `${action.toUpperCase()} completed successfully.`;
+        } else {
+          showError(`${action.toUpperCase()} exited with code ${result.returncode}.`);
+        }
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    document.querySelector("#decode").addEventListener("click", () => runAction("decode"));
+    document.querySelector("#encode").addEventListener("click", () => runAction("encode"));
+  </script>
+</body>
+</html>
