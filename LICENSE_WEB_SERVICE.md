@@ -7,6 +7,7 @@ license bundle. Place the script in the bundle's root directory, alongside
 ```
 <bundle>/
   license_web_service.py
+  license_tool_header.png
   ms_license.mlc.txt
   bin/license_decode
   bin/license_encode
@@ -16,6 +17,10 @@ license bundle. Place the script in the bundle's root directory, alongside
 The service also accepts `license_decode.sh` and `license_encode.sh` if those
 are the names in a different copy of the bundle. The supplied scripts use a
 bundled Java runtime under `java/jre1.8.0_511`.
+
+The page displays `license_tool_header.png` from the bundle root when present.
+Set `LICENSE_WEB_HEADER_IMAGE` to a PNG, JPEG, GIF, or WebP file path to use a
+different header image.
 
 The service requires Python 2.7.5 or later in the Python 2.7 series. Start it
 from the bundle root on the Linux server:
@@ -36,6 +41,11 @@ invoke the selected script with `/bin/bash`, the bundle root as its working
 directory, and `JAVA_HOME`/`PATH` set to the bundled Java runtime. Each
 operation is limited to five minutes and concurrent operations are rejected.
 The file and submitted editor content are limited to 1 MiB.
+
+DOWNLOAD packages the existing `ms_license.mlc` and `ms_license.bundle` files
+into one ZIP download. The browser's download settings determine the save
+location (enable its "ask where to save" option to choose a location for the
+download). This does not save or alter unsaved editor contents.
 
 The supplied scripts have their own fixed `TOOL_HOME` path and operate on
 `ms_license.mlc` and `ms_license.bundle`; the editor works on

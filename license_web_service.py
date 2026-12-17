@@ -11,13 +11,16 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 
 try:
     from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
     from urlparse import parse_qs
+    from StringIO import StringIO
 except ImportError:
     from http.server import BaseHTTPRequestHandler, HTTPServer
     from urllib.parse import parse_qs
+    from io import BytesIO as StringIO
 
 try:
     from html import escape as html_escape
@@ -30,6 +33,15 @@ ROOT = os.path.dirname(os.path.realpath(__file__))
 LICENSE_FILE = os.path.join(ROOT, "ms_license.mlc.txt")
 JAVA_DIRECTORY = os.path.join(ROOT, "java")
 BUNDLED_SCRIPT_HOME = "/nfs/home/tstest06/Mike/License/LicenseGenerator-BareMin"
+HEADER_IMAGE_PATH = os.environ.get(
+    "LICENSE_WEB_HEADER_IMAGE", os.path.join(ROOT, "license_tool_header.png"))
+HEADER_IMAGE_TYPES = {
+    ".gif": "image/gif",
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
 MAX_FILE_BYTES = 1024 * 1024
 MAX_OUTPUT_BYTES = 32 * 1024
 COMMAND_TIMEOUT_SECONDS = 300
@@ -57,6 +69,18 @@ def _read_license():
         return contents.decode("utf-8")
     except UnicodeDecodeError:
         raise ValueError("The license file is not valid UTF-8 text.")
+
+
+def _download_archive():
+    archive_buffer = StringIO()
+    with zipfile.ZipFile(archive_buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for filename in ("ms_license.mlc", "ms_license.bundle"):
+            file_path = os.path.join(ROOT, filename)
+            if not os.path.isfile(file_path):
+                raise IOError("License file not found: %s" % filename)
+            with open(file_path, "rb") as source_file:
+                archive.writestr(filename, source_file.read())
+    return archive_buffer.getvalue()
 
 
 def _save_license(contents):
@@ -206,14 +230,23 @@ class LicenseRequestHandler(BaseHTTPRequestHandler):
         escaped_contents = html_escape(contents, quote=False)
         escaped_message = html_escape(message, quote=False)
         escaped_output = html_escape(output, quote=False)
+        header_image = u""
+        image_extension = os.path.splitext(HEADER_IMAGE_PATH)[1].lower()
+        if (image_extension in HEADER_IMAGE_TYPES and
+                os.path.isfile(HEADER_IMAGE_PATH)):
+            header_image = (
+                u'<img class="header-image" src="/header-image" '
+                u'alt="DPM Subscriber License Tool">')
         page = u"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>License file tools</title>
+<title>DPM Subscriber License Tool</title>
 <style>
 body { font: 16px sans-serif; max-width: 900px; margin: 2em auto; padding: 0 1em; }
+header { margin: 0 0 1em; }
+.header-image { display: block; max-width: 100%%; max-height: 240px; height: auto; }
 textarea { box-sizing: border-box; width: 100%%; height: 28em; font: 14px monospace; }
 button { margin: .6em .5em .6em 0; padding: .6em 1.1em; }
 .message { white-space: pre-wrap; background: #f2f2f2; padding: .8em; }
@@ -221,8 +254,8 @@ button { margin: .6em .5em .6em 0; padding: .6em 1.1em; }
 </style>
 </head>
 <body>
-<h1>License file tools</h1>
-<p>LOAD opens <code>ms_license.mlc.txt</code>. ENCODE and DECODE save the editor contents before running the supplied script.</p>
+<header>%s<h1>DPM Subscriber License Tool</h1></header>
+<p>Use the LOAD option to open an existing decoded license file. Use the DECODE option to decrypt an existing license.  Use the ENCODE option to encrypt an updated license.  Use the DOWNLOAD option to retrieve the license files.</p>
 <form method="post" action="/">
 <input type="hidden" name="csrf" value="%s">
 <textarea name="contents" aria-label="License file contents">%s</textarea>
@@ -231,12 +264,13 @@ button { margin: .6em .5em .6em 0; padding: .6em 1.1em; }
 <button type="submit" name="action" value="save">SAVE</button>
 <button type="submit" name="action" value="decode">DECODE</button>
 <button type="submit" name="action" value="encode">ENCODE</button>
+<button type="submit" name="action" value="download">DOWNLOAD</button>
 </div>
 </form>
 %s
 %s
 </body>
-</html>""" % (token, escaped_contents,
+</html>""" % (header_image, token, escaped_contents,
               u'<p class="message">%s</p>' % escaped_message
               if escaped_message else u"",
               u'<pre class="output">%s</pre>' % escaped_output
@@ -250,6 +284,22 @@ button { margin: .6em .5em .6em 0; padding: .6em 1.1em; }
 
     def do_GET(self):
         if not self._require_authentication():
+            return
+        if self.path == "/header-image":
+            image_extension = os.path.splitext(HEADER_IMAGE_PATH)[1].lower()
+            if image_extension not in HEADER_IMAGE_TYPES or not os.path.isfile(
+                    HEADER_IMAGE_PATH):
+                self._send_text(404, "Header image not found")
+                return
+            with open(HEADER_IMAGE_PATH, "rb") as image_file:
+                image = image_file.read()
+            self.send_response(200)
+            self.send_header("Content-Type",
+                             HEADER_IMAGE_TYPES[image_extension])
+            self.send_header("Content-Length", str(len(image)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(image)
             return
         if self.path != "/":
             self._send_text(404, "Not found")
@@ -299,7 +349,23 @@ button { margin: .6em .5em .6em 0; padding: .6em 1.1em; }
 
         action = form.get("action", "")
         contents = form.get("contents", u"")
-        if action == "load":
+        if action == "download":
+            try:
+                archive = _download_archive()
+            except (IOError, OSError) as error:
+                self._render(contents, unicode(error)
+                             if sys.version_info[0] < 3 else str(error))
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="dpm-subscriber-license-files.zip"')
+            self.send_header("Content-Length", str(len(archive)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(archive)
+        elif action == "load":
             try:
                 self._render(_read_license(),
                              u"Loaded ms_license.mlc.txt.")
